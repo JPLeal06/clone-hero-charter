@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clone Hero Charter</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+
+  <div class="app">
+    <header class="header">
+      <div class="logo">
+        <div class="logo-badge">
+          <img src="/icon.png" alt="Clone Hero Charter" />
+        </div>
+        <div>
+          <h1>Clone Hero Charter</h1>
+          <p class="subtitle">MP3 ou YouTube → Chart jogável com BPM, tempo, sustains e Star Power</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnSaveFolder" class="btn btn-primary" disabled>
+          <span>📁 Salvar Pasta Pronta</span>
+        </button>
+        <div class="export-dropdown">
+          <button id="btnExportChart" class="btn btn-secondary" disabled title="Baixar apenas notes.chart">notes.chart</button>
+          <button id="btnExportIni" class="btn btn-secondary" disabled title="Baixar apenas song.ini">song.ini</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- Left Sidebar -->
+      <aside class="panel controls-panel">
+        <div class="section-block">
+          <div class="section-title">
+            <span class="step-num">1</span>
+            <h2>Música</h2>
+          </div>
+
+          <div id="dropZone" class="drop-zone">
+            <input type="file" id="fileInput" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" hidden />
+            <div class="drop-zone-content">
+              <div class="drop-icon">🎵</div>
+              <p><strong>Arraste seu arquivo MP3 aqui</strong></p>
+              <span class="hint">ou clique para escolher (MP3, WAV, OGG, M4A)</span>
+            </div>
+          </div>
+
+          <div class="yt-box">
+            <label for="ytUrl">Link do YouTube <span id="ytStatusBadge" class="badge badge-muted">verificando...</span></label>
+            <div class="yt-row">
+              <input type="text" id="ytUrl" placeholder="https://www.youtube.com/watch?v=..." />
+              <button id="btnYtDownload" class="btn btn-accent btn-sm" type="button">Baixar</button>
+            </div>
+            <p id="ytHint" class="hint hidden"></p>
+          </div>
+
+          <div id="statsCard" class="stats-grid hidden">
+            <div class="stat">
+              <span class="stat-label">BPM</span>
+              <strong id="statBpm">-</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Offset</span>
+              <strong id="statOffset">-</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Notas</span>
+              <strong id="statNotes">-</strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">NPS</span>
+              <strong id="statNps">-</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section-block">
+          <div class="section-title">
+            <span class="step-num">2</span>
+            <h2>Detalhes &amp; Sincronia</h2>
+          </div>
+
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="songName">Nome da Música</label>
+              <input type="text" id="songName" value="Minha Música" />
+            </div>
+            <div class="field">
+              <label for="songArtist">Artista</label>
+              <input type="text" id="songArtist" value="Desconhecido" />
+            </div>
+            <div class="field">
+              <label for="songGenre">Gênero</label>
+              <input type="text" id="songGenre" value="Rock" />
+            </div>
+            <div class="field span-2">
+              <label for="songCharter">Charter</label>
+              <input type="text" id="songCharter" value="Clone Hero Charter" />
+            </div>
+
+            <div class="field span-2">
+              <label for="bpmInput">BPM</label>
+              <div class="inline-group">
+                <input type="number" id="bpmInput" value="120" min="40" max="300" step="0.1" />
+                <button id="btnBpmHalf" class="btn btn-secondary btn-sm" type="button" title="Dividir BPM por 2">÷2</button>
+                <button id="btnBpmDouble" class="btn btn-secondary btn-sm" type="button" title="Multiplicar BPM por 2">×2</button>
+                <button id="btnTapBpm" class="btn btn-secondary btn-sm" type="button" title="Clique no ritmo da música">Tap</button>
+              </div>
+            </div>
+
+            <div class="field span-2">
+              <label for="offsetInput">Offset (ms)</label>
+              <div class="inline-group">
+                <button id="btnOffMinus" class="btn btn-secondary btn-sm" type="button">-10</button>
+                <input type="number" id="offsetInput" value="0" step="5" />
+                <button id="btnOffPlus" class="btn btn-secondary btn-sm" type="button">+10</button>
+              </div>
+            </div>
+
+            <div class="field span-2">
+              <div class="label-row">
+                <label for="sensitivityInput">Densidade das Notas</label>
+                <span id="sensVal" class="val-pill">1.35</span>
+              </div>
+              <input type="range" id="sensitivityInput" min="0.5" max="2.4" step="0.05" value="1.35" />
+              <div class="range-labels"><span>Menos notas</span><span>Equilibrado</span><span>Mais notas</span></div>
+            </div>
+          </div>
+
+          <button id="btnRegenerate" class="btn btn-accent full-width" disabled>
+            ✨ Reanalisar &amp; Atualizar Chart
+          </button>
+        </div>
+
+        <div id="chPathBox" class="ch-path-box hidden">
+          <span class="hint">📂 Pasta Clone Hero detectada:</span>
+          <strong id="chPathText"></strong>
+        </div>
+      </aside>
+
+      <!-- Right Main Stage -->
+      <section class="panel preview-panel">
+        <div class="preview-header">
+          <div class="section-title">
+            <span class="step-num">3</span>
+            <h2>Preview da Pista</h2>
+          </div>
+
+          <div class="preview-controls-top">
+            <label class="toggle-chip" title="Ativar/desativar luz automática nas notas ou jogar com A S J K L">
+              <input type="checkbox" id="chkAutoPlay" checked />
+              <span>Auto-Hit</span>
+            </label>
+            <div class="difficulty-tabs">
+              <button class="diff-btn active" data-diff="ExpertSingle">Expert</button>
+              <button class="diff-btn" data-diff="HardSingle">Hard</button>
+              <button class="diff-btn" data-diff="MediumSingle">Medium</button>
+              <button class="diff-btn" data-diff="EasySingle">Easy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-wrapper">
+          <canvas id="highwayCanvas" width="600" height="430"></canvas>
+          <div id="hudCombo" class="hud-combo hidden">
+            <span id="comboNum">0</span>
+            <small>COMBO</small>
+          </div>
+          <div id="emptyOverlay" class="empty-overlay">
+            <div class="empty-card">
+              <div class="empty-frets">
+                <span class="dot g"></span>
+                <span class="dot r"></span>
+                <span class="dot y"></span>
+                <span class="dot b"></span>
+                <span class="dot o"></span>
+              </div>
+              <p>Arraste um <strong>MP3</strong> ao lado para gerar o chart</p>
+              <span class="hint">Você também pode testar as notas com as teclas <b>A S J K L</b></span>
+            </div>
+          </div>
+          <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="spinner"></div>
+            <p id="loadingText">Analisando frequências, BPM e batidas...</p>
+          </div>
+        </div>
+
+        <!-- Interactive Waveform + Beat Grid + Trim Handles -->
+        <div class="waveform-wrapper">
+          <canvas id="waveformCanvas" width="600" height="78"></canvas>
+          <div class="trim-bar">
+            <div class="trim-info">
+              <span class="trim-tag start-tag">Início: <strong id="trimStartLabel">00:00.0</strong></span>
+              <span class="trim-tag end-tag">Fim: <strong id="trimEndLabel">00:00.0</strong></span>
+              <span class="trim-dur" id="trimDurLabel">Duração: 00:00.0</span>
+            </div>
+            <div class="trim-actions">
+              <button id="btnSetStart" class="btn btn-secondary btn-xs" type="button" disabled title="Cortar começo até o ponto atual">[ Início aqui</button>
+              <button id="btnSetEnd" class="btn btn-secondary btn-xs" type="button" disabled title="Cortar final a partir do ponto atual">Fim aqui ]</button>
+              <button id="btnApplyTrim" class="btn btn-accent btn-xs" type="button" disabled title="Aplicar corte na música e no chart">✂ Aplicar Corte</button>
+              <button id="btnResetTrim" class="btn btn-secondary btn-xs hidden" type="button" title="Voltar para a música completa original">↩ Original</button>
+            </div>
+          </div>
+          <span class="waveform-hint">Arraste as barrinhas <b style="color:#2ecc71">verde</b>/<b style="color:#ff4757">vermelha</b> para cortar • Clique no meio para pular • Linhas = batidas</span>
+        </div>
+
+        <div class="player-bar">
+          <div class="transport">
+            <button id="btnPlayPause" class="btn btn-primary btn-play" disabled>▶ Play</button>
+            <button id="btnStop" class="btn btn-secondary btn-sm" disabled>■</button>
+            <span id="timeDisplay" class="time-display">00:00 / 00:00</span>
+          </div>
+          <div class="volume-box">
+            <span>🔊</span>
+            <input type="range" id="volumeBar" min="0" max="1" step="0.02" value="0.85" />
+          </div>
+        </div>
+
+        <div class="fret-legend">
+          <span class="fret green"><b>A</b> Verde</span>
+          <span class="fret red"><b>S</b> Vermelho</span>
+          <span class="fret yellow"><b>J</b> Amarelo</span>
+          <span class="fret blue"><b>K</b> Azul</span>
+          <span class="fret orange"><b>L</b> Laranja</span>
+          <span class="fret sp">★ Star Power</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="audioAnalyzer.js"></script>
+  <script src="chartGenerator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
